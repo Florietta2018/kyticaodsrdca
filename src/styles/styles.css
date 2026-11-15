@@ -2341,6 +2341,30 @@ body.menu-open .menu-toggle-lines span:last-child {
     color: var(--sage);
 }
 
+.footer-support {
+    margin-top: 2rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid rgba(242, 236, 232, 0.08);
+    font-size: 1.24rem;
+    line-height: 1.65;
+    color: rgba(196, 210, 199, 0.78);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+}
+
+.footer-support a {
+    color: rgba(242, 236, 232, 0.88);
+    border-bottom: 1px solid rgba(242, 236, 232, 0.24);
+    transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.footer-support a:hover {
+    color: var(--rose-light);
+    border-color: var(--rose-light);
+}
+
 @media (max-width: 767px) {
     .footer {
         padding-bottom: 9.6rem;
@@ -2359,6 +2383,11 @@ body.menu-open .menu-toggle-lines span:last-child {
 
     .footer-copy {
         margin-left: 0;
+    }
+
+    .footer-support {
+        justify-content: center;
+        text-align: center;
     }
 }
 
