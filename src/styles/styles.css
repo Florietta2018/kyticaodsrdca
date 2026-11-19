@@ -2391,6 +2391,12 @@ body.menu-open .menu-toggle-lines span:last-child {
     }
 }
 
+@media (max-width: 560px) {
+    .footer-support span[aria-hidden] {
+        display: none;
+    }
+}
+
 /* -------------------------------------------
    13. LIGHTBOX
 ------------------------------------------- */
