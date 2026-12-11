@@ -50,7 +50,7 @@ const items = [
 const gallery = await Promise.all(
   items.map(async (item) => ({
     ...item,
-    full: (await getImage({ src: item.src, width: 1400, format: 'webp' })).src,
+    full: (await getImage({ src: item.src, width: 1280, format: 'webp', quality: 80 })).src,
   }))
 );
 const maxBatch = Math.max(...items.map((i) => i.batch));
@@ -61,10 +61,11 @@ const maxBatch = Math.max(...items.map((i) => i.batch));
       <p class="section-kicker">Z našej dielne</p>
       <h2 class="section-title">Kurátorský výber <em>tvorby</em></h2>
     </div>
-    <p class="creations-intro">{nb('Kytice, boxy a aranžmány, ktoré vznikli pod našimi rukami. Žiadna väzba sa neopakuje — každú tvoríme pre konkrétneho človeka a okamih.')}</p>
+    <p class="creations-intro">{nb('Kytice, boxy a aranžmány, ktoré vznikli pod našimi rukami. Žiadna väzba sa neopakuje, každú tvoríme pre konkrétneho človeka a okamih.')}</p>
   </div>
 
   <div class="gallery-filters" role="tablist" aria-label="Filtrovať tvorbu podľa príležitosti">
+    <span class="filter-indicator" aria-hidden="true"></span>
     {categories.map((cat, idx) => (
       <button
         type="button"
@@ -92,14 +93,19 @@ const maxBatch = Math.max(...items.map((i) => i.batch));
         data-reveal={item.batch === 0 ? 'image' : undefined}
         aria-label={`Zväčšiť fotografiu: ${item.caption} (${item.tag})`}
       >
-        <span class="gallery-photo">
-          <Image
-            src={item.src}
-            alt={item.caption}
-            widths={[360, 560, 800]}
-            sizes="(max-width: 767px) 78vw, (max-width: 1023px) 46vw, 24vw"
-            loading="lazy"
-          />
+        <span class="gallery-photo" data-cursor="Detail">
+          <span class="gallery-photo-inner">
+            <Image
+              src={item.src}
+              alt={item.caption}
+              width={800}
+              widths={[360, 560, 800]}
+              quality={80}
+              sizes="(max-width: 767px) 78vw, (max-width: 1023px) 46vw, 24vw"
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
           <span class="gallery-zoom-pill" aria-hidden="true">Detail</span>
         </span>
         <span class="gallery-meta" aria-hidden="true">{item.tag}</span>

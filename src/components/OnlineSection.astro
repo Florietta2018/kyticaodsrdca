@@ -9,7 +9,7 @@ import { CONTACT, nb } from '../data/site';
 const steps = [
   {
     title: 'Zavolajte nám alebo sa zastavte',
-    text: `Ozvite sa nám na ${CONTACT.phoneLabel} alebo príďte osobne do nášho ateliéru — radi vám poradíme s výberom kvetov aj farebným ladením.`,
+    text: `Ozvite sa nám na ${CONTACT.phoneLabel} alebo príďte osobne do nášho ateliéru. Radi vám poradíme s výberom kvetov aj farebným ladením.`,
   },
   {
     title: 'Čerstvo ju uviažeme na mieru',
@@ -29,18 +29,24 @@ const steps = [
           src={imgMain}
           alt="Ružová kytica s eukalyptom zabalená v ružovom papieri"
           class="online-photo-main"
+          width={700}
           widths={[400, 700]}
+          quality={82}
           sizes="(max-width: 900px) 75vw, 34vw"
           loading="lazy"
+          decoding="async"
         />
       </div>
-      <div class="online-photo-second" data-parallax="-0.08" data-parallax-layer>
+      <div class="online-photo-second">
         <Image
           src={imgSecond}
           alt="Pestrá lúčna kytica v pastelovom papieri"
+          width={500}
           widths={[300, 500]}
+          quality={82}
           sizes="(max-width: 900px) 42vw, 19vw"
           loading="lazy"
+          decoding="async"
         />
       </div>
     </div>
@@ -48,7 +54,7 @@ const steps = [
     <div class="online-text">
       <p class="section-kicker">Objednávka bez čakania</p>
       <h2 class="section-title">{nb('Kytica na mieru,')} <em>{nb('pripravená na váš čas')}</em></h2>
-      <p>{nb('Najradšej tvoríme v priamom rozhovore s vami — stačí krátky telefonát alebo osobná návšteva ateliéru. Poviete nám príležitosť, obľúbené tóny či rozpočet a o všetko ostatné sa postaráme.')}</p>
+      <p>{nb('Najradšej tvoríme v priamom rozhovore s vami, stačí krátky telefonát alebo osobná návšteva ateliéru. Poviete nám príležitosť, obľúbené tóny či rozpočet a o všetko ostatné sa postaráme.')}</p>
 
       <ol class="steps">
         {steps.map((s, i) => (

@@ -15,7 +15,7 @@ const {
 	title,
 	description,
 	image = '/og-image.jpg',
-	imageAlt = 'Kytica od srdca — kvetinový ateliér v Trenčianskej Teplej',
+	imageAlt = 'Kytica od srdca, kvetinový ateliér v Trenčianskej Teplej',
 	noindex = false,
 } = Astro.props;
 
@@ -74,8 +74,21 @@ const website = {
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://kytica.b-cdn.net">
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@300..600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://kytica.b-cdn.net" crossorigin>
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@300..600&display=swap"
+    >
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@300..600&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    >
+    <noscript>
+      <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@300..600&display=swap" rel="stylesheet">
+    </noscript>
 
     <!-- Úvodná choreografia a jemné odhaľovanie fotografií (bez bliknutia a s poistkou bez JS) -->
     <script is:inline>
@@ -96,7 +109,7 @@ const website = {
             });
           });
         };
-        setTimeout(play, 900);
+        setTimeout(play, 420);
         if (document.fonts && document.fonts.load) {
           document.fonts.load('400 1em "Newsreader"').then(play, play);
         } else {
@@ -139,6 +152,9 @@ const website = {
 <body>
     <a class="skip-link" href="#obsah">Preskočiť na obsah</a>
     <div class="paper-grain" aria-hidden="true"></div>
+    <div class="cursor-pill" id="cursor-pill" aria-hidden="true">
+        <span class="cursor-pill-text"></span>
+    </div>
     <slot />
     <script src="../scripts/script.js"></script>
 </body>

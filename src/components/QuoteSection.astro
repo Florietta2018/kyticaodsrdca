@@ -1,28 +1,39 @@
 ---
 // Súbor: src/components/QuoteSection.astro
-// Fotka ateliéru cez celú šírku: desktop aj mobil používajú celoročné zábery orchideí (bez vianočných dekorácií a dátumoviek).
-import { Image } from 'astro:assets';
+// Jediný <picture> element: mobil sťahuje výlučne vertikálny výrez orchideí, desktop širokouhlý interiér.
+import { getImage } from 'astro:assets';
 import imgShopWide from '../assets/img/obchodtit.webp';
 import imgShopOrchids from '../assets/img/obchod-orchidey.webp';
 import { nb } from '../data/site';
+
+const [mob480, mob785, desk800, desk1280, desk1920] = await Promise.all([
+  getImage({ src: imgShopOrchids, width: 480, format: 'webp', quality: 78 }),
+  getImage({ src: imgShopOrchids, width: 785, format: 'webp', quality: 78 }),
+  getImage({ src: imgShopWide, width: 800, format: 'webp', quality: 78 }),
+  getImage({ src: imgShopWide, width: 1280, format: 'webp', quality: 78 }),
+  getImage({ src: imgShopWide, width: 1920, format: 'webp', quality: 78 }),
+]);
 ---
-<section class="quote" aria-label="Filozofia ateliéru" data-parallax="0.06">
-  <Image
-    src={imgShopWide}
-    alt="Interiér kvetinárstva Kytica od srdca s orchideami, izbovými rastlinami a darčekmi"
-    class="quote-img quote-img--wide"
-    widths={[800, 1280, 1920]}
-    sizes="100vw"
-    loading="lazy"
-  />
-  <Image
-    src={imgShopOrchids}
-    alt="Rozkvitnuté ružové a biele orchidey v tehlovom interiéri nášho ateliéru"
-    class="quote-img quote-img--tall"
-    widths={[480, 785]}
-    sizes="100vw"
-    loading="lazy"
-  />
+<section class="quote" aria-label="Filozofia ateliéru">
+  <picture class="quote-picture">
+    <source
+      media="(max-width: 768px)"
+      srcset={`${mob480.src} 480w, ${mob785.src} 785w`}
+      sizes="100vw"
+      type="image/webp"
+    />
+    <img
+      src={desk1280.src}
+      srcset={`${desk800.src} 800w, ${desk1280.src} 1280w, ${desk1920.src} 1920w`}
+      sizes="100vw"
+      alt="Interiér kvetinárstva Kytica od srdca s orchideami, izbovými rastlinami a darčekmi"
+      class="quote-img"
+      width="1920"
+      height="1012"
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
   <div class="quote-shade" aria-hidden="true"></div>
   <figure class="quote-content">
     <span class="quote-ornament" aria-hidden="true"></span>

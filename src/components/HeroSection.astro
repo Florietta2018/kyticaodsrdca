@@ -1,16 +1,22 @@
 ---
 // Súbor: src/components/HeroSection.astro
 // Jediný <video> element s atribútom media na <source>, aby mobil nesťahoval desktopové MP4 a naopak.
-// Záložná lokálna fotka zabezpečí okamžité zobrazenie aj pri obmedzení CDN mimo produkčnej domény.
-import heroPosterDesktop from '../assets/img/obchodtit.webp';
-import heroPosterMobile from '../assets/img/obchod-orchidey.webp';
+// Komprimovaná lokálna záložná fotka a okamžité priradenie správneho posteru bez dvojitého sťahovania.
+import { getImage } from 'astro:assets';
+import heroPosterDesktopRaw from '../assets/img/obchodtit.webp';
+import heroPosterMobileRaw from '../assets/img/obchod-orchidey.webp';
 import Icon from './Icon.astro';
 import { CONTACT, HOURS, nb } from '../data/site';
+
+const [heroFallbackDesktop, heroFallbackMobile] = await Promise.all([
+  getImage({ src: heroPosterDesktopRaw, width: 1280, format: 'webp', quality: 75 }),
+  getImage({ src: heroPosterMobileRaw, width: 640, format: 'webp', quality: 75 }),
+]);
 ---
 <section
   class="hero"
   id="home"
-  style={`--hero-fallback-desktop: url('${heroPosterDesktop.src}'); --hero-fallback-mobile: url('${heroPosterMobile.src}');`}
+  style={`--hero-fallback-desktop: url('${heroFallbackDesktop.src}'); --hero-fallback-mobile: url('${heroFallbackMobile.src}');`}
 >
   <div class="hero-media" aria-hidden="true">
     <video
@@ -20,13 +26,21 @@ import { CONTACT, HOURS, nb } from '../data/site';
       loop
       muted
       playsinline
+      preload="metadata"
       disablePictureInPicture
-      poster="https://kytica.b-cdn.net/Kyticadesktop.webp"
-      data-poster-mobile="https://kytica.b-cdn.net/Kyticamob.webp"
     >
       <source src="https://kytica.b-cdn.net/Kyticamob.mp4" type="video/mp4" media="(max-width: 768px)" />
       <source src="https://kytica.b-cdn.net/Kyticadesktop.mp4" type="video/mp4" />
     </video>
+    <script is:inline>
+      (function () {
+        var v = document.getElementById('hero-video');
+        if (!v) return;
+        v.poster = window.matchMedia('(max-width: 768px)').matches
+          ? 'https://kytica.b-cdn.net/Kyticamob.webp'
+          : 'https://kytica.b-cdn.net/Kyticadesktop.webp';
+      })();
+    </script>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
 

@@ -12,7 +12,7 @@ import { CONTACT, nb } from '../data/site';
     <div class="weddings-copy">
       <p class="section-kicker">Svadby a udalosti na mieru</p>
       <h2 class="section-title">{nb('Kvety pre chvíle,')} <em>{nb('ktoré zostanú v pamäti')}</em></h2>
-      <p class="weddings-lead">{nb('Od nevestinej kytice a pierka pre ženícha až po výzdobu obradu, slávnostného stola a fotokútika — všetko zladené do jedného rukopisu.')}</p>
+      <p class="weddings-lead">{nb('Od nevestinej kytice a pierka pre ženícha až po výzdobu obradu, slávnostného stola a fotokútika, všetko zladené do jedného rukopisu.')}</p>
 
       <ul class="weddings-pillars">
         <li>
@@ -55,18 +55,24 @@ import { CONTACT, nb } from '../data/site';
         <Image
           src={imgBride}
           alt="Nevesta v čipkovaných šatách so svadobnou kyticou z bielych ruží a eukalyptu"
+          width={760}
           widths={[440, 760]}
+          quality={82}
           sizes="(max-width: 900px) 82vw, 36vw"
           loading="lazy"
+          decoding="async"
         />
       </div>
-      <div class="weddings-photo-inset" data-parallax="-0.08" data-parallax-layer>
+      <div class="weddings-photo-inset">
         <Image
           src={imgSet}
           alt="Detail svadobnej kytice a pierka pre ženícha na drevenom podnose"
+          width={480}
           widths={[300, 480]}
+          quality={82}
           sizes="(max-width: 900px) 44vw, 18vw"
           loading="lazy"
+          decoding="async"
         />
       </div>
     </div>
