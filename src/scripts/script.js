@@ -614,13 +614,10 @@ function initMobileMotion() {
         heroInner = heroEl?.querySelector('.hero-inner') || null;
         heroHeight = heroEl ? heroEl.offsetHeight : 0;
 
+        // Dvoj-fotkové prekrývané koláže (Svadby, Objednávka) zostávajú v mobilnom režime bez paralaxu
         const defs = [
             { anchor: '.atelier-frame', target: '.atelier-frame img', amp: 15, scale: 1.09 },
-            { anchor: '.weddings-photo-main', target: '.weddings-photo-main img', amp: 16, scale: 1.09 },
-            { anchor: '.weddings-visuals', target: '.weddings-photo-inset', amp: -18, scale: 1 },
             { anchor: '.quote', target: '.quote-img', amp: 24, scale: 1.13 },
-            { anchor: '.online-photo-main-wrap', target: '.online-photo-main', amp: 16, scale: 1.09 },
-            { anchor: '.online-photos', target: '.online-photo-second', amp: -18, scale: 1 },
         ];
 
         vItems = defs

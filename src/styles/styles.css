@@ -2698,25 +2698,20 @@ body.menu-open .menu-toggle-lines span:last-child {
 }
 
 @media (max-width: 900px), (hover: none) {
-    /* Na mobile a tablete namiesto opony clip-path jemné dosadnutie hlavných fotiek bez poskakovania */
-    .reveal-ready .weddings-photo-main[data-reveal="image"],
-    .reveal-ready .online-photo-main-wrap[data-reveal="image"] {
+    /* V sekciách s prekrývanými dvoj-fotkami (Svadby, Objednávka) na mobile bez paralaxu a pohybu */
+    .reveal-ready .weddings [data-reveal],
+    .reveal-ready .online [data-reveal] {
         clip-path: none;
-        opacity: 0;
-        transform: translate3d(0, 1.8rem, 0);
-        transition:
-            opacity 0.85s ease var(--reveal-delay, 0ms),
-            transform 0.95s var(--ease-reveal) var(--reveal-delay, 0ms);
-    }
-
-    .reveal-ready .weddings-photo-main[data-reveal="image"].is-revealed,
-    .reveal-ready .online-photo-main-wrap[data-reveal="image"].is-revealed {
         opacity: 1;
         transform: none;
+        transition: none;
     }
 
-    .reveal-ready .weddings-photo-main[data-reveal="image"] img,
-    .reveal-ready .online-photo-main-wrap[data-reveal="image"] img {
+    .reveal-ready .weddings [data-reveal]:not(.is-revealed) img,
+    .reveal-ready .online [data-reveal]:not(.is-revealed) img,
+    .reveal-ready .weddings [data-reveal] img,
+    .reveal-ready .online [data-reveal] img {
+        transform: none;
         transition: none;
     }
 }
