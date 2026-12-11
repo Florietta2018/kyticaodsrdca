@@ -878,16 +878,6 @@ body.menu-open .menu-toggle-lines span:last-child {
         font-size: 1.16rem;
         letter-spacing: 0.1em;
     }
-
-    .hero-place {
-        gap: 0.9rem;
-        font-size: 1.05rem;
-        letter-spacing: 0.16em;
-    }
-
-    .hero-place-rule {
-        width: 2.2rem;
-    }
 }
 
 /* -------------------------------------------
@@ -959,6 +949,7 @@ body.menu-open .menu-toggle-lines span:last-child {
 .hero-place-rule {
     width: 3.6rem;
     height: 1px;
+    flex-shrink: 0;
     background: var(--blush-champagne);
     opacity: 0.75;
 }
@@ -1133,9 +1124,35 @@ body.menu-open .menu-toggle-lines span:last-child {
     }
 }
 
+@media (max-width: 600px) {
+    .hero-place {
+        max-width: 100%;
+        gap: 0.9rem;
+        font-size: clamp(0.94rem, 2.65vw, 1.1rem);
+        letter-spacing: 0.12em;
+        white-space: nowrap;
+        margin-bottom: 2rem;
+    }
+
+    .hero-place-rule {
+        width: 2rem;
+    }
+}
+
 @media (max-width: 520px) {
     .hero-actions .btn {
         width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .hero-place {
+        gap: 0.7rem;
+        letter-spacing: 0.09em;
+    }
+
+    .hero-place-rule {
+        width: 1.4rem;
     }
 }
 
