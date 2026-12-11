@@ -51,14 +51,16 @@ const rituals: Array<{ icon: 'leaf' | 'ribbon' | 'note'; label: string; desc: st
     </figure>
 
     <div class="atelier-text">
-      <p class="section-kicker">Náš ateliér</p>
-      <h2 class="section-title">{nb('Viazané s láskou')} <em>{nb('a dušou')}</em></h2>
-      <p class="lead">{nb('Každá kytica, ktorá opustí náš stôl, nesie viac než kvety: pozornosť, pokojný čas a rešpekt k prírode.')}</p>
-      <p class="atelier-body">{nb('V našom ateliéri v Trenčianskej Teplej spájame čerstvé sezónne kvety, prirodzené textúry eukalyptu a jemnú farebnú harmóniu. Či hľadáte drobnú radosť do vázy alebo veľkolepý dar, radi vám poradíme a uviažeme kompozíciu presne na mieru chvíle.')}</p>
+      <div data-reveal="up">
+        <p class="section-kicker">Náš ateliér</p>
+        <h2 class="section-title">{nb('Viazané s láskou')} <em>{nb('a dušou')}</em></h2>
+        <p class="lead">{nb('Každá kytica, ktorá opustí náš stôl, nesie viac než kvety: pozornosť, pokojný čas a rešpekt k prírode.')}</p>
+        <p class="atelier-body">{nb('V našom ateliéri v Trenčianskej Teplej spájame čerstvé sezónne kvety, prirodzené textúry eukalyptu a jemnú farebnú harmóniu. Či hľadáte drobnú radosť do vázy alebo veľkolepý dar, radi vám poradíme a uviažeme kompozíciu presne na mieru chvíle.')}</p>
+      </div>
 
       <dl class="services" data-service-list>
         {services.map((s, idx) => (
-          <div class="service" data-service-index={idx}>
+          <div class="service" data-service-index={idx} data-reveal="up">
             <dt>{nb(s.title)}</dt>
             <dd>{nb(s.text)}</dd>
           </div>

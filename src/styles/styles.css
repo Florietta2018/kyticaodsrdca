@@ -1237,6 +1237,7 @@ body.menu-open .menu-toggle-lines span:last-child {
     margin-bottom: 2.2rem;
 }
 
+.atelier-body,
 .atelier-text > p:not(.lead):not(.section-kicker) {
     max-width: 58ch;
     color: var(--ink-soft);
@@ -2025,6 +2026,7 @@ body.menu-open .menu-toggle-lines span:last-child {
     margin-bottom: 2.6rem;
 }
 
+.online-lead,
 .online-text > p:not(.section-kicker):not(.online-pickngo) {
     max-width: 50ch;
     color: var(--ink-soft);
@@ -2661,8 +2663,21 @@ body.menu-open .menu-toggle-lines span:last-child {
 }
 
 /* -------------------------------------------
-   15. ZDRŽANLIVÉ ODHAĽOVANIE FOTOGRAFIÍ & PARALAX
+   15. ZDRŽANLIVÉ ODHAĽOVANIE FOTOGRAFIÍ, TEXTOV & MOBILNÝ MOTION
 ------------------------------------------- */
+.reveal-ready [data-reveal="up"] {
+    opacity: 0;
+    transform: translate3d(0, 1.8rem, 0);
+    transition:
+        opacity 0.8s ease var(--reveal-delay, 0ms),
+        transform 0.9s var(--ease-reveal) var(--reveal-delay, 0ms);
+}
+
+.reveal-ready [data-reveal="up"].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
 .reveal-ready [data-reveal="image"] {
     clip-path: inset(100% 0 0 0);
     transition: clip-path var(--dur-long) var(--ease-reveal) var(--reveal-delay, 0ms);
@@ -2682,14 +2697,64 @@ body.menu-open .menu-toggle-lines span:last-child {
     transition: transform var(--dur-long) var(--ease-reveal) var(--reveal-delay, 0ms);
 }
 
+@media (max-width: 900px), (hover: none) {
+    /* Na mobile a tablete namiesto opony clip-path jemné dosadnutie hlavných fotiek bez poskakovania */
+    .reveal-ready .weddings-photo-main[data-reveal="image"],
+    .reveal-ready .online-photo-main-wrap[data-reveal="image"] {
+        clip-path: none;
+        opacity: 0;
+        transform: translate3d(0, 1.8rem, 0);
+        transition:
+            opacity 0.85s ease var(--reveal-delay, 0ms),
+            transform 0.95s var(--ease-reveal) var(--reveal-delay, 0ms);
+    }
+
+    .reveal-ready .weddings-photo-main[data-reveal="image"].is-revealed,
+    .reveal-ready .online-photo-main-wrap[data-reveal="image"].is-revealed {
+        opacity: 1;
+        transform: none;
+    }
+
+    .reveal-ready .weddings-photo-main[data-reveal="image"] img,
+    .reveal-ready .online-photo-main-wrap[data-reveal="image"] img {
+        transition: none;
+    }
+}
+
 @media (max-width: 767px) {
-    .reveal-ready [data-reveal="image"] {
+    .reveal-ready .gallery-item[data-reveal="image"] {
         clip-path: none;
     }
 
-    .reveal-ready [data-reveal="image"]:not(.is-revealed) img {
+    .reveal-ready .gallery-item[data-reveal="image"]:not(.is-revealed) img {
         transform: none;
     }
+
+    .reveal-ready .gallery-item[data-reveal="image"] img {
+        transition: none;
+    }
+}
+
+/* Plynulé napúšťanie riadkov citátu na mobile aj tablete */
+html.has-mobile-motion .quote-line {
+    display: inline-block;
+    padding-right: 0.08em;
+    color: rgba(255, 255, 255, 0.24);
+    background-image: linear-gradient(90deg, #ffffff 0%, #f6e3e8 100%);
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+html.has-mobile-motion .quote-text p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+html.has-mobile-motion .quote-ornament {
+    transform-origin: center;
 }
 
 /* -------------------------------------------

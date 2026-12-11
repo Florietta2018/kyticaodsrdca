@@ -52,13 +52,15 @@ const steps = [
     </div>
 
     <div class="online-text">
-      <p class="section-kicker">Objednávka bez čakania</p>
-      <h2 class="section-title">{nb('Kytica na mieru,')} <em>{nb('pripravená na váš čas')}</em></h2>
-      <p>{nb('Najradšej tvoríme v priamom rozhovore s vami, stačí krátky telefonát alebo osobná návšteva ateliéru. Poviete nám príležitosť, obľúbené tóny či rozpočet a o všetko ostatné sa postaráme.')}</p>
+      <div data-reveal="up">
+        <p class="section-kicker">Objednávka bez čakania</p>
+        <h2 class="section-title">{nb('Kytica na mieru,')} <em>{nb('pripravená na váš čas')}</em></h2>
+        <p class="online-lead">{nb('Najradšej tvoríme v priamom rozhovore s vami, stačí krátky telefonát alebo osobná návšteva ateliéru. Poviete nám príležitosť, obľúbené tóny či rozpočet a o všetko ostatné sa postaráme.')}</p>
+      </div>
 
       <ol class="steps">
         {steps.map((s, i) => (
-          <li class="step">
+          <li class="step" data-reveal="up">
             <span class="step-num" aria-hidden="true">0{i + 1}</span>
             <div>
               <h3>{nb(s.title)}</h3>

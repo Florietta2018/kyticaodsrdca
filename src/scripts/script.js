@@ -11,6 +11,7 @@ const luxuryHooks = {
     refresh: () => {},
     hidePill: () => {},
 };
+let refreshMobileLayout = () => {};
 
 function lockScroll(locked) {
     document.body.classList.toggle('no-scroll', locked);
@@ -66,9 +67,9 @@ function initReveal() {
         pending.forEach((el) => {
             const rect = el.getBoundingClientRect();
             if (rect.width === 0 && rect.height === 0) return;
-            if (rect.top < vh * 0.96 && rect.bottom > 0) {
+            if (rect.top < vh * 0.94 && rect.bottom > 0) {
                 pending.delete(el);
-                const stagger = el.classList.contains('gallery-item') ? (visibleInFrame++ % 4) * 65 : 0;
+                const stagger = (visibleInFrame++ % 4) * 60;
                 revealElement(el, stagger);
             }
         });
@@ -380,6 +381,7 @@ function initGallery() {
         updateStagger();
         updateThumb();
         luxuryHooks.refresh();
+        refreshMobileLayout();
 
         if (animateFresh.length && !prefersReducedMotion()) {
             animateFresh.forEach((item) => {
@@ -568,6 +570,308 @@ function initScrollTop() {
 }
 
 /* ------------------------------------------------------------------
+   Stabilný mobilný & tabletový paralax + lookbook pohyb galérie + napúšťanie citátu
+   - Nulové skákanie: referenčná výška (stableVh) ignoruje zasúvanie URL lišty prehliadača,
+     pozície v dokumente sú nacachované mimo scrollu (0 layout reads počas scrollovania).
+------------------------------------------------------------------ */
+function initMobileMotion() {
+    const desktopMq = window.matchMedia(
+        '(hover: hover) and (pointer: fine) and (min-width: 901px) and (prefers-reduced-motion: no-preference)'
+    );
+    const reducedMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
+
+    let active = false;
+    let rafId = 0;
+    let galleryRafId = 0;
+    let stableVw = window.innerWidth;
+    let stableVh = window.innerHeight;
+
+    let heroEl = null;
+    let heroInner = null;
+    let heroHeight = 0;
+
+    let vItems = [];
+    let quoteMeta = null;
+    let galleryEl = null;
+    let galleryTop = 0;
+    let galleryHeight = 0;
+    let galleryCards = [];
+    let galleryShiftY = 0;
+    let ro = null;
+
+    const clamp = (min, max, v) => (v < min ? min : v > max ? max : v);
+
+    const docMetrics = (el) => {
+        const r = el.getBoundingClientRect();
+        return { top: r.top + window.scrollY, height: r.height };
+    };
+
+    const measureAll = () => {
+        if (!active) return;
+
+        heroEl = document.getElementById('home');
+        heroInner = heroEl?.querySelector('.hero-inner') || null;
+        heroHeight = heroEl ? heroEl.offsetHeight : 0;
+
+        const defs = [
+            { anchor: '.atelier-frame', target: '.atelier-frame img', amp: 15, scale: 1.09 },
+            { anchor: '.weddings-photo-main', target: '.weddings-photo-main img', amp: 16, scale: 1.09 },
+            { anchor: '.weddings-visuals', target: '.weddings-photo-inset', amp: -18, scale: 1 },
+            { anchor: '.quote', target: '.quote-img', amp: 24, scale: 1.13 },
+            { anchor: '.online-photo-main-wrap', target: '.online-photo-main', amp: 16, scale: 1.09 },
+            { anchor: '.online-photos', target: '.online-photo-second', amp: -18, scale: 1 },
+        ];
+
+        vItems = defs
+            .map((d) => {
+                const anchor = document.querySelector(d.anchor);
+                const target = document.querySelector(d.target);
+                if (!anchor || !target) return null;
+                const m = docMetrics(anchor);
+                if (!m.height) return null;
+                return { anchor, target, top: m.top, height: m.height, amp: d.amp, scale: d.scale };
+            })
+            .filter(Boolean);
+
+        const quoteEl = document.querySelector('.quote');
+        if (quoteEl) {
+            const m = docMetrics(quoteEl);
+            quoteMeta = {
+                top: m.top,
+                height: m.height,
+                ornament: quoteEl.querySelector('.quote-ornament'),
+                lines: Array.from(quoteEl.querySelectorAll('.quote-line')),
+            };
+        } else {
+            quoteMeta = null;
+        }
+
+        galleryEl = document.getElementById('gallery');
+        if (galleryEl) {
+            const gm = docMetrics(galleryEl);
+            galleryTop = gm.top;
+            galleryHeight = gm.height;
+            galleryCards = Array.from(galleryEl.querySelectorAll('.gallery-item'))
+                .filter((item) => !item.classList.contains('is-filtered-out') && item.getClientRects().length > 0)
+                .map((item) => ({
+                    inner: item.querySelector('.gallery-photo-inner'),
+                    left: item.offsetLeft,
+                    width: item.offsetWidth,
+                    top: docMetrics(item).top,
+                    height: item.offsetHeight,
+                }))
+                .filter((c) => c.inner && c.width > 0);
+        } else {
+            galleryCards = [];
+        }
+    };
+
+    const renderHorizontalGallery = () => {
+        galleryRafId = 0;
+        if (!active || !galleryEl || !galleryCards.length) return;
+        const isCarousel = window.innerWidth <= 767;
+        if (!isCarousel) {
+            const sy = window.scrollY;
+            const halfVh = stableVh * 0.5;
+            galleryCards.forEach((c) => {
+                const viewTop = c.top - sy;
+                if (viewTop > stableVh + 160 || viewTop + c.height < -160) return;
+                const prog = clamp(-1, 1, (halfVh - (viewTop + c.height * 0.5)) / (halfVh + c.height * 0.5));
+                const y = (prog * 12).toFixed(1);
+                c.inner.style.transform = `translate3d(0, ${y}px, 0) scale(1.09)`;
+            });
+            return;
+        }
+
+        const sl = galleryEl.scrollLeft;
+        const gw = galleryEl.clientWidth || stableVw;
+        const center = sl + gw * 0.5;
+        const span = gw * 0.65;
+        const yStr = galleryShiftY.toFixed(1);
+
+        for (let i = 0; i < galleryCards.length; i++) {
+            const c = galleryCards[i];
+            if (c.left + c.width < sl - 120 || c.left > sl + gw + 120) continue;
+            const cardCenter = c.left + c.width * 0.5;
+            const norm = clamp(-1, 1, (cardCenter - center) / span);
+            const xStr = (-norm * 14).toFixed(1);
+            c.inner.style.transform = `translate3d(${xStr}px, ${yStr}px, 0) scale(1.1)`;
+        }
+    };
+
+    const renderScroll = () => {
+        rafId = 0;
+        if (!active) return;
+        const sy = window.scrollY;
+        const halfVh = stableVh * 0.5;
+
+        // 1. Jemný ústup Hero textu na začiatku scrollu
+        if (heroInner && heroHeight > 0 && sy <= heroHeight + 120) {
+            if (sy <= 2) {
+                heroInner.style.transform = '';
+                heroInner.style.opacity = '';
+            } else {
+                const p = clamp(0, 1, sy / (heroHeight * 0.85));
+                heroInner.style.transform = `translate3d(0, ${(sy * 0.18).toFixed(1)}px, 0)`;
+                heroInner.style.opacity = (1 - p * 0.72).toFixed(3);
+            }
+        }
+
+        // 2. Hĺbkový oknový paralax na hlavných fotkách a dvojvrstvových kolážach
+        for (let i = 0; i < vItems.length; i++) {
+            const it = vItems[i];
+            const viewTop = it.top - sy;
+            if (viewTop > stableVh + 200 || viewTop + it.height < -200) continue;
+            const prog = clamp(-1, 1, (halfVh - (viewTop + it.height * 0.5)) / (halfVh + it.height * 0.5));
+            const y = (prog * it.amp).toFixed(1);
+            it.target.style.transform =
+                it.scale > 1
+                    ? `translate3d(0, ${y}px, 0) scale(${it.scale})`
+                    : `translate3d(0, ${y}px, 0)`;
+        }
+
+        // 3. Plynulé napúšťanie riadkov citátu a roztiahnutie ornamentu
+        if (quoteMeta) {
+            const qViewTop = quoteMeta.top - sy;
+            if (qViewTop < stableVh + 120 && qViewTop + quoteMeta.height > -120) {
+                if (quoteMeta.ornament) {
+                    const op = clamp(0, 1, (stableVh * 0.84 - qViewTop) / (stableVh * 0.36));
+                    quoteMeta.ornament.style.transform = `scaleX(${op.toFixed(3)})`;
+                    quoteMeta.ornament.style.opacity = (0.2 + op * 0.58).toFixed(3);
+                }
+                quoteMeta.lines.forEach((line, idx) => {
+                    const start = stableVh * (idx === 0 ? 0.8 : 0.68);
+                    const range = stableVh * 0.36;
+                    const lp = clamp(0, 1, (start - qViewTop) / range);
+                    line.style.backgroundSize = `${(lp * 100).toFixed(1)}% 100%`;
+                });
+            }
+        }
+
+        // 4. Vertikálna a horizontálna zložka paralaxu galérie
+        if (galleryEl && galleryHeight > 0) {
+            const gViewTop = galleryTop - sy;
+            if (gViewTop < stableVh + 180 && gViewTop + galleryHeight > -180) {
+                const gProg = clamp(-1, 1, (halfVh - (gViewTop + galleryHeight * 0.5)) / (halfVh + galleryHeight * 0.5));
+                galleryShiftY = gProg * 11;
+                renderHorizontalGallery();
+            }
+        }
+    };
+
+    const onScroll = () => {
+        if (!rafId) rafId = requestAnimationFrame(renderScroll);
+    };
+
+    const onGalleryScroll = () => {
+        if (!galleryRafId) galleryRafId = requestAnimationFrame(renderHorizontalGallery);
+    };
+
+    const onResize = () => {
+        const nw = window.innerWidth;
+        // Ignorujeme zmenu iba výšky (zasunutie/vysunutie adresného riadku na mobile!)
+        if (Math.abs(nw - stableVw) < 2) return;
+        stableVw = nw;
+        stableVh = window.innerHeight;
+        measureAll();
+        onScroll();
+    };
+
+    const clearInlineStyles = () => {
+        if (heroInner) {
+            heroInner.style.transform = '';
+            heroInner.style.opacity = '';
+        }
+        vItems.forEach((it) => {
+            it.target.style.transform = '';
+        });
+        if (quoteMeta) {
+            if (quoteMeta.ornament) {
+                quoteMeta.ornament.style.transform = '';
+                quoteMeta.ornament.style.opacity = '';
+            }
+            quoteMeta.lines.forEach((l) => {
+                l.style.backgroundSize = '';
+            });
+        }
+        document.querySelectorAll('.gallery-photo-inner').forEach((el) => {
+            el.style.transform = '';
+        });
+    };
+
+    const stopMobile = () => {
+        if (!active) return;
+        active = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        if (galleryRafId) cancelAnimationFrame(galleryRafId);
+        rafId = 0;
+        galleryRafId = 0;
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+        galleryEl?.removeEventListener('scroll', onGalleryScroll);
+        ro?.disconnect();
+        ro = null;
+        root.classList.remove('has-mobile-motion');
+        clearInlineStyles();
+    };
+
+    const startMobile = () => {
+        if (active) return;
+        active = true;
+        stableVw = window.innerWidth;
+        stableVh = window.innerHeight;
+        root.classList.add('has-mobile-motion');
+        measureAll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onResize, { passive: true });
+        galleryEl?.addEventListener('scroll', onGalleryScroll, { passive: true });
+
+        const main = document.getElementById('obsah');
+        if (main && typeof ResizeObserver !== 'undefined') {
+            let lastMainH = main.offsetHeight;
+            ro = new ResizeObserver(() => {
+                const h = main.offsetHeight;
+                if (Math.abs(h - lastMainH) < 4) return;
+                lastMainH = h;
+                measureAll();
+                onScroll();
+            });
+            ro.observe(main);
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => {
+                if (!active) return;
+                measureAll();
+                onScroll();
+            });
+        }
+        renderScroll();
+    };
+
+    const evaluateMode = () => {
+        if (reducedMq.matches || desktopMq.matches) {
+            stopMobile();
+        } else {
+            startMobile();
+        }
+    };
+
+    refreshMobileLayout = () => {
+        if (!active) return;
+        requestAnimationFrame(() => {
+            measureAll();
+            onScroll();
+        });
+    };
+
+    desktopMq.addEventListener('change', evaluateMode);
+    reducedMq.addEventListener('change', evaluateMode);
+    evaluateMode();
+}
+
+/* ------------------------------------------------------------------
    Podmienené načítanie desktopovej GSAP + Lenis choreografie (iba PC >= 901 px)
 ------------------------------------------------------------------ */
 function maybeLoadDesktopLuxury() {
@@ -599,4 +903,5 @@ initOpenStatus();
 initGallery();
 initReveal();
 initScrollTop();
+initMobileMotion();
 maybeLoadDesktopLuxury();
