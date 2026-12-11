@@ -1,28 +1,16 @@
 ---
 // Súbor: src/components/AtelierSection.astro
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import imgSpolocna from '../assets/img/spolocna.webp';
-import imgBouquet from '../assets/img/n9.jpeg';
-import imgWedding from '../assets/img/n3.jpeg';
-import imgWreath from '../assets/img/veniec2.webp';
-import imgOrchids from '../assets/img/obchod-orchidey.webp';
 import Icon from './Icon.astro';
 import { nb } from '../data/site';
 
-const rawServices = [
-  { title: 'Podpisové kytice a boxy', text: 'Autorské väzby k narodeninám, výročiu aj z čistej pozornosti.', preview: imgBouquet },
-  { title: 'Svadobná floristika', text: 'Kytica pre nevestu, pierko pre ženícha aj celková výzdoba sály.', preview: imgWedding },
-  { title: 'Smútočná väzba', text: 'Dôstojné vence a spomienkové aranžmány viazané s úctou a citom.', preview: imgWreath },
-  { title: 'Rastliny a keramika', text: 'Ušľachtilé orchidey, izbová zeleň a ručne glazované doplnky.', preview: imgOrchids },
+const services = [
+  { title: 'Podpisové kytice a boxy', text: 'Autorské väzby k narodeninám, výročiu aj z čistej pozornosti.' },
+  { title: 'Svadobná floristika', text: 'Kytica pre nevestu, pierko pre ženícha aj celková výzdoba sály.' },
+  { title: 'Smútočná väzba', text: 'Dôstojné vence a spomienkové aranžmány viazané s úctou a citom.' },
+  { title: 'Rastliny a keramika', text: 'Ušľachtilé orchidey, izbová zeleň a ručne glazované doplnky.' },
 ];
-
-const services = await Promise.all(
-  rawServices.map(async (s) => ({
-    title: s.title,
-    text: s.text,
-    previewSrc: (await getImage({ src: s.preview, width: 380, format: 'webp', quality: 82 })).src,
-  }))
-);
 
 const rituals: Array<{ icon: 'leaf' | 'ribbon' | 'note'; label: string; desc: string }> = [
   { icon: 'leaf', label: 'Ranná čerstvosť', desc: 'Starostlivo vyberané sezónne a lokálne kvety z overených pestovateľských zdrojov.' },
@@ -58,25 +46,14 @@ const rituals: Array<{ icon: 'leaf' | 'ribbon' | 'note'; label: string; desc: st
         <p class="atelier-body">{nb('V našom ateliéri v Trenčianskej Teplej spájame čerstvé sezónne kvety, prirodzené textúry eukalyptu a jemnú farebnú harmóniu. Či hľadáte drobnú radosť do vázy alebo veľkolepý dar, radi vám poradíme a uviažeme kompozíciu presne na mieru chvíle.')}</p>
       </div>
 
-      <dl class="services" data-service-list>
-        {services.map((s, idx) => (
-          <div class="service" data-service-index={idx} data-reveal="up">
+      <dl class="services">
+        {services.map((s) => (
+          <div class="service" data-reveal="up">
             <dt>{nb(s.title)}</dt>
             <dd>{nb(s.text)}</dd>
           </div>
         ))}
       </dl>
-    </div>
-  </div>
-
-  <!-- Plávajúci náhľad reálnej tvorby za kurzorom pri službách (len desktop) -->
-  <div class="service-preview-float" data-service-float aria-hidden="true">
-    <div class="service-preview-reel" data-service-reel>
-      {services.map((s) => (
-        <div class="service-preview-slide">
-          <img src={s.previewSrc} alt="" width="380" height="475" loading="lazy" decoding="async" />
-        </div>
-      ))}
     </div>
   </div>
 
